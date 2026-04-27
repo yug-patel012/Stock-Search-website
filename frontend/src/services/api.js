@@ -11,3 +11,11 @@ export const getStockAnalysis = async (ticker, period = "1M") => {
   });
   return response.data;
 };
+
+export const downloadStockReport = async (ticker, period = "1M") => {
+  const response = await client.get(`/stock/${ticker}/report`, {
+    params: { period },
+    responseType: "blob",
+  });
+  return response.data;
+};

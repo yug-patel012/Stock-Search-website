@@ -30,6 +30,9 @@ Production-ready full-stack stock analytics application with:
 - Compare watchlist stocks quickly
 - Portfolio-ready Key Insights panel with business impact framing and confidence scoring
 - Cleaner executive dashboard layout with improved visual hierarchy and readability
+- Exportable PDF insight report per ticker and time window
+- Methodology page with assumptions and KPI definitions
+- Unit tests for analytics and insights logic
 
 ## Portfolio Value (Data Analyst Focus)
 
@@ -81,6 +84,14 @@ uvicorn app.main:app --reload --port 8000
 
 Backend runs at `http://127.0.0.1:8000`.
 
+## Run Unit Tests
+
+```bash
+cd backend
+source .venv/bin/activate
+pytest -q
+```
+
 ## Frontend Setup
 
 ```bash
@@ -94,6 +105,7 @@ Frontend runs at `http://127.0.0.1:5173` and proxies `/api` calls to backend.
 ## API Endpoint
 
 - `GET /api/stock/{ticker}?period=1M`
+- `GET /api/stock/{ticker}/report?period=1M` (PDF export)
 
 Allowed periods: `1D`, `5D`, `1M`, `6M`, `1Y`
 

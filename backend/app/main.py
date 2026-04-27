@@ -1,10 +1,14 @@
+from io import BytesIO
+
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 
 from app.models.schemas import StockAnalysisResponse
 from app.services.analytics import analyze_stock
 from app.services.data_fetcher import get_stock_data
 from app.services.insights import generate_insights, generate_key_insights
+from app.services.report import build_pdf_report
 
 app = FastAPI(title="Stock Analytics API", version="1.0.0")
 
@@ -44,3 +48,27 @@ def get_stock_analytics(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail="Unable to fetch stock analytics.") from exc
+
+
+@app.get("/api/stock/{ticker}/report")
+def get_stock_report(
+    ticker: str,
+    period: str = Query(default="1M", pattern="^(1D|5D|1M|6M|1Y)$"),
+) -> StreamingResponse:
+    try:
+        summary, frame = get_stock_data(ticker=ticker, period=period)
+        _, metrics = analyze_stock(frame)
+        key_insights = generate_key_insights(frame, metrics)
+        pdf_bytes = build_pdf_report(
+            ticker=ticker.upper(),
+            period=period,
+            summary=summary,
+            metrics=metrics,
+            key_insights=key_insights,
+        )
+        headers = {"Content-Disposition": f'attachment; filename="{ticker.upper()}_{period}_report.pdf"'}
+        return StreamingResponse(BytesIO(pdf_bytes), media_type="application/pdf", headers=headers)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail="Unable to generate PDF report.") from exc

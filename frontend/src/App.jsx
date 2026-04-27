@@ -3,12 +3,13 @@ import ComparePanel from "./components/ComparePanel";
 import InsightsPanel from "./components/InsightsPanel";
 import KeyInsightsPanel from "./components/KeyInsightsPanel";
 import MetricsPanel from "./components/MetricsPanel";
+import MethodologyPage from "./components/MethodologyPage";
 import PriceChart from "./components/PriceChart";
 import SearchBar from "./components/SearchBar";
 import StockSummaryCard from "./components/StockSummaryCard";
 import Watchlist from "./components/Watchlist";
 import { useLocalStorage } from "./hooks/useLocalStorage";
-import { getStockAnalysis } from "./services/api";
+import { downloadStockReport, getStockAnalysis } from "./services/api";
 
 const periods = ["1D", "5D", "1M", "6M", "1Y"];
 const defaultTicker = "AAPL";
@@ -19,7 +20,9 @@ function App() {
   const [stockData, setStockData] = useState(null);
   const [compareData, setCompareData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [reportLoading, setReportLoading] = useState(false);
   const [error, setError] = useState("");
+  const [activeView, setActiveView] = useState("dashboard");
   const [watchlist, setWatchlist] = useLocalStorage("watchlist", ["AAPL", "MSFT"]);
   const [darkMode, setDarkMode] = useLocalStorage("dark_mode", false);
 
@@ -68,6 +71,27 @@ function App() {
 
   const chartData = useMemo(() => stockData?.historical ?? [], [stockData]);
 
+  const exportPdfReport = async () => {
+    if (!ticker) return;
+    setReportLoading(true);
+    setError("");
+    try {
+      const blob = await downloadStockReport(ticker, period);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${ticker}_${period}_report.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (fetchError) {
+      setError(fetchError?.response?.data?.detail || "Failed to export PDF report.");
+    } finally {
+      setReportLoading(false);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50 text-slate-900 transition-colors dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 dark:text-slate-100">
       <div className="mx-auto flex max-w-7xl flex-col gap-5 p-6">
@@ -84,6 +108,25 @@ function App() {
           </div>
         </header>
 
+        <div className="flex flex-wrap gap-2">
+          <button
+            className={`rounded-md px-3 py-1 text-sm font-medium ${activeView === "dashboard" ? "bg-indigo-600 text-white" : "bg-white dark:bg-slate-700"}`}
+            onClick={() => setActiveView("dashboard")}
+          >
+            Dashboard
+          </button>
+          <button
+            className={`rounded-md px-3 py-1 text-sm font-medium ${activeView === "methodology" ? "bg-indigo-600 text-white" : "bg-white dark:bg-slate-700"}`}
+            onClick={() => setActiveView("methodology")}
+          >
+            Methodology
+          </button>
+        </div>
+
+        {activeView === "methodology" ? (
+          <MethodologyPage />
+        ) : (
+          <>
         <SearchBar ticker={ticker} onTickerChange={setTicker} onSearch={() => fetchStock()} loading={loading} />
 
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white/85 p-3 shadow-sm dark:border-slate-700 dark:bg-slate-800/85">
@@ -102,6 +145,13 @@ function App() {
           <button className="rounded-md bg-purple-600 px-3 py-1 text-sm font-medium text-white" onClick={loadComparison}>
             Compare Watchlist
           </button>
+          <button
+            className="rounded-md bg-slate-800 px-3 py-1 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-200 dark:text-slate-900"
+            onClick={exportPdfReport}
+            disabled={reportLoading || !stockData}
+          >
+            {reportLoading ? "Exporting..." : "Export PDF Report"}
+          </button>
         </div>
 
         {error && <div className="rounded-md border border-red-200 bg-red-50 p-3 text-red-700">{error}</div>}
@@ -113,6 +163,8 @@ function App() {
         <InsightsPanel insights={stockData?.insights} />
         <ComparePanel compareData={compareData} />
         <Watchlist symbols={watchlist} onSelect={fetchStock} onRemove={removeFromWatchlist} />
+          </>
+        )}
       </div>
     </main>
   );
