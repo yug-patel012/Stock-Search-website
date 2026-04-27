@@ -12,9 +12,9 @@ const MetricsPanel = ({ metrics }) => {
 };
 
 const Metric = ({ label, value }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/90">
-    <p className="text-xs uppercase text-slate-500">{label}</p>
-    <p className="text-lg font-semibold">{value}</p>
+  <div className="rounded-2xl border border-slate-200/70 bg-white/75 p-4 shadow-md backdrop-blur dark:border-slate-700 dark:bg-slate-900/60">
+    <p className="text-[11px] uppercase tracking-[0.18em] text-slate-600 dark:text-slate-300">{label}</p>
+    <p className="mt-1 text-xl font-black tracking-tight text-slate-900 dark:text-slate-100">{value}</p>
   </div>
 );
 

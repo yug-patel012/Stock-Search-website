@@ -24,11 +24,10 @@ function App() {
   const [error, setError] = useState("");
   const [activeView, setActiveView] = useState("dashboard");
   const [watchlist, setWatchlist] = useLocalStorage("watchlist", ["AAPL", "MSFT"]);
-  const [darkMode, setDarkMode] = useLocalStorage("dark_mode", false);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  }, [darkMode]);
+    document.documentElement.classList.add("dark");
+  }, []);
 
   const fetchStock = async (symbol = ticker) => {
     if (!symbol?.trim()) return;
@@ -93,30 +92,27 @@ function App() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50 text-slate-900 transition-colors dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 dark:text-slate-100">
-      <div className="mx-auto flex max-w-7xl flex-col gap-5 p-6">
-        <header className="rounded-2xl border border-slate-200 bg-white/85 p-5 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-800/85">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+    <main className="min-h-screen text-slate-100 transition-colors">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5 p-5 md:p-8">
+        <header className="rounded-3xl border border-slate-700 bg-slate-900/70 p-6 shadow-xl shadow-black/30 backdrop-blur-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Data analyst portfolio project</p>
-              <h1 className="text-3xl font-bold">Stock Market Analytics Dashboard</h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Actionable equity insights powered by Python analytics and real-time market data.</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-indigo-600">Signal desk / v1</p>
+              <h1 className="text-3xl font-black tracking-tight md:text-4xl">Market Signal Studio</h1>
+              <p className="text-sm text-slate-300">Distinct equity analytics dashboard blending quant metrics with decision-ready narratives.</p>
             </div>
-            <button className="rounded-lg bg-slate-800 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900" onClick={() => setDarkMode((value) => !value)}>
-            {darkMode ? "Light Mode" : "Dark Mode"}
-            </button>
           </div>
         </header>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-700 bg-slate-900/60 p-2 shadow-sm backdrop-blur">
           <button
-            className={`rounded-md px-3 py-1 text-sm font-medium ${activeView === "dashboard" ? "bg-indigo-600 text-white" : "bg-white dark:bg-slate-700"}`}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold ${activeView === "dashboard" ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white" : "bg-slate-800 text-slate-200"}`}
             onClick={() => setActiveView("dashboard")}
           >
             Dashboard
           </button>
           <button
-            className={`rounded-md px-3 py-1 text-sm font-medium ${activeView === "methodology" ? "bg-indigo-600 text-white" : "bg-white dark:bg-slate-700"}`}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold ${activeView === "methodology" ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white" : "bg-slate-800 text-slate-200"}`}
             onClick={() => setActiveView("methodology")}
           >
             Methodology
@@ -127,42 +123,52 @@ function App() {
           <MethodologyPage />
         ) : (
           <>
-        <SearchBar ticker={ticker} onTickerChange={setTicker} onSearch={() => fetchStock()} loading={loading} />
+            <SearchBar ticker={ticker} onTickerChange={setTicker} onSearch={() => fetchStock()} loading={loading} />
 
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white/85 p-3 shadow-sm dark:border-slate-700 dark:bg-slate-800/85">
-          {periods.map((item) => (
-            <button
-              key={item}
-              className={`rounded-md px-3 py-1 text-sm font-medium ${item === period ? "bg-indigo-600 text-white" : "bg-white dark:bg-slate-700"}`}
-              onClick={() => setPeriod(item)}
-            >
-              {item}
-            </button>
-          ))}
-          <button className="rounded-md bg-emerald-600 px-3 py-1 text-sm font-medium text-white" onClick={addToWatchlist}>
-            Add to Watchlist
-          </button>
-          <button className="rounded-md bg-purple-600 px-3 py-1 text-sm font-medium text-white" onClick={loadComparison}>
-            Compare Watchlist
-          </button>
-          <button
-            className="rounded-md bg-slate-800 px-3 py-1 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-200 dark:text-slate-900"
-            onClick={exportPdfReport}
-            disabled={reportLoading || !stockData}
-          >
-            {reportLoading ? "Exporting..." : "Export PDF Report"}
-          </button>
-        </div>
+            <section className="rounded-3xl border border-slate-700 bg-slate-900/60 p-4 shadow-lg backdrop-blur-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                {periods.map((item) => (
+                  <button
+                    key={item}
+                    className={`rounded-xl px-3 py-2 text-sm font-semibold ${item === period ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-md shadow-cyan-500/30" : "bg-slate-800 text-slate-200"}`}
+                    onClick={() => setPeriod(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+                <button className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2 text-sm font-semibold text-white shadow-md shadow-emerald-500/30" onClick={addToWatchlist}>
+                  Add Watchlist
+                </button>
+                <button className="rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-3 py-2 text-sm font-semibold text-white shadow-md shadow-violet-500/30" onClick={loadComparison}>
+                  Compare
+                </button>
+                <button
+                  className="rounded-xl bg-gradient-to-r from-slate-900 to-slate-700 px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={exportPdfReport}
+                  disabled={reportLoading || !stockData}
+                >
+                  {reportLoading ? "Exporting..." : "PDF Report"}
+                </button>
+              </div>
+            </section>
 
-        {error && <div className="rounded-md border border-red-200 bg-red-50 p-3 text-red-700">{error}</div>}
+            {error && <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 font-medium text-rose-700">{error}</div>}
 
-        <StockSummaryCard summary={stockData?.summary} />
-        <KeyInsightsPanel keyInsights={stockData?.key_insights} />
-        <MetricsPanel metrics={stockData?.metrics} />
-        <PriceChart data={chartData} />
-        <InsightsPanel insights={stockData?.insights} />
-        <ComparePanel compareData={compareData} />
-        <Watchlist symbols={watchlist} onSelect={fetchStock} onRemove={removeFromWatchlist} />
+            <StockSummaryCard summary={stockData?.summary} />
+            <KeyInsightsPanel keyInsights={stockData?.key_insights} />
+            <MetricsPanel metrics={stockData?.metrics} />
+
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+              <div className="xl:col-span-8">
+                <PriceChart data={chartData} />
+              </div>
+              <div className="space-y-4 xl:col-span-4">
+                <Watchlist symbols={watchlist} onSelect={fetchStock} onRemove={removeFromWatchlist} />
+                <ComparePanel compareData={compareData} />
+              </div>
+            </div>
+
+            <InsightsPanel insights={stockData?.insights} />
           </>
         )}
       </div>
