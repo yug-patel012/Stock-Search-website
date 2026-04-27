@@ -70,7 +70,7 @@ journey
 ### Portfolio UX
 - Watchlist persistence (localStorage)
 - Quick compare view for multiple watchlist symbols
-- Dark mode
+- Always-dark high-contrast visual theme
 - Methodology page (assumptions + KPI definitions)
 - PDF export report per ticker/time window
 
@@ -200,6 +200,49 @@ Current coverage focus:
 - analytics metric generation
 - narrative insights generation
 - structured key insights schema and logic
+
+---
+
+## AWS Amplify Deployment
+
+This repo is now structured for **Amplify frontend hosting** + a separately deployed FastAPI backend.
+
+### 1) Deploy Backend (recommended: AWS App Runner)
+
+Use `backend/Dockerfile` to deploy `FastAPI` as a container service.
+
+Required backend environment variable:
+
+- `ALLOWED_ORIGINS=https://<your-amplify-domain>,https://<your-custom-domain>`
+
+Backend must be reachable over HTTPS, example:
+
+- `https://api.yourdomain.com`
+
+### 2) Deploy Frontend to Amplify
+
+1. In Amplify Console, connect this repository.
+2. Keep the repo root build spec (`amplify.yml`) enabled.
+3. Add frontend environment variable in Amplify:
+   - `VITE_API_BASE_URL=https://api.yourdomain.com/api`
+4. Build and deploy.
+
+### 3) Configure SPA Rewrites in Amplify
+
+In Amplify Hosting Rewrites/Redirects, add:
+
+- Source address: `/<*>`
+- Target address: `/index.html`
+- Type: `200 (Rewrite)`
+
+This ensures React routes work on direct refresh.
+
+### Deployment Files Added
+
+- `amplify.yml` - Amplify monorepo build config for `frontend/`
+- `frontend/.env.example` - frontend environment variables
+- `backend/Dockerfile` - backend container deployment
+- `backend/.env.example` - backend environment variables
 
 ---
 
