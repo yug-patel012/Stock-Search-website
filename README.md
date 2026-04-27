@@ -28,6 +28,46 @@ Production-ready full-stack stock analytics application with:
 - Watchlist add/remove with localStorage persistence
 - Dark mode toggle
 - Compare watchlist stocks quickly
+- Portfolio-ready Key Insights panel with business impact framing and confidence scoring
+- Cleaner executive dashboard layout with improved visual hierarchy and readability
+
+## Portfolio Value (Data Analyst Focus)
+
+- **Business communication:** raw quant outputs are translated into concise decision-oriented narratives.
+- **Analytical rigor:** volatility, return trends, moving averages, and participation (volume regime) are combined for stronger context.
+- **Stakeholder usability:** confidence tags and signal polarity allow quick scanning for non-technical users.
+- **Technical quality:** modular architecture across API, analytics engine, and UI component layers.
+
+## Backend Architecture
+
+- `app/services/data_fetcher.py` - market data ingestion and normalization
+- `app/services/analytics.py` - metric computation (returns, volatility, trend, MAs, prediction)
+- `app/services/insights.py` - narrative insights + business-focused key insights cards
+- `app/models/schemas.py` - typed API contracts
+- `app/main.py` - route composition and orchestration
+
+### Response Contract Highlights
+
+`GET /api/stock/{ticker}` now returns:
+
+- `insights`: plain-language analyst notes
+- `key_insights`: structured cards with:
+  - `title`
+  - `explanation`
+  - `business_impact`
+  - `signal` (`positive|negative|neutral`)
+  - `confidence` (`high|medium|low`)
+
+## Frontend Architecture
+
+- `src/components/KeyInsightsPanel.jsx` - executive-style key insight cards
+- `src/components/InsightsPanel.jsx` - detailed analyst notes
+- `src/components/PriceChart.jsx` - trend chart with graceful empty state
+- `src/components/MetricsPanel.jsx` - KPI overview cards
+- `src/components/StockSummaryCard.jsx` - quote and company summary
+- `src/components/Watchlist.jsx` / `ComparePanel.jsx` - portfolio monitoring tools
+- `src/services/api.js` - isolated API client layer
+- `src/hooks/useLocalStorage.js` - persistent UI state abstraction
 
 ## Backend Setup
 

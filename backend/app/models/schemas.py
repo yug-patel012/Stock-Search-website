@@ -32,9 +32,18 @@ class AnalysisMetrics(BaseModel):
     prediction_next_close: Optional[float]
 
 
+class KeyInsight(BaseModel):
+    title: str
+    explanation: str
+    business_impact: str
+    signal: Literal["positive", "negative", "neutral"]
+    confidence: Literal["high", "medium", "low"]
+
+
 class StockAnalysisResponse(BaseModel):
     summary: StockSummary
     period: str
     historical: List[HistoricalPoint]
     metrics: AnalysisMetrics
     insights: List[str]
+    key_insights: List[KeyInsight]

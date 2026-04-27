@@ -11,7 +11,7 @@ const StockSummaryCard = ({ summary }) => {
   const positive = summary.price_change >= 0;
 
   return (
-    <div className="rounded-xl bg-white p-5 shadow-sm dark:bg-slate-800">
+    <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/90">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm text-slate-500">{summary.ticker}</p>
@@ -33,7 +33,7 @@ const StockSummaryCard = ({ summary }) => {
 };
 
 const Metric = ({ label, value }) => (
-  <div className="rounded-lg bg-slate-100 p-3 dark:bg-slate-700/40">
+  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-700/30">
     <p className="text-xs uppercase text-slate-500">{label}</p>
     <p className="font-semibold">{value}</p>
   </div>

@@ -1,6 +1,6 @@
 const Watchlist = ({ symbols, onSelect, onRemove }) => {
   return (
-    <div className="rounded-xl bg-white p-5 shadow-sm dark:bg-slate-800">
+    <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/90">
       <h3 className="mb-3 text-lg font-semibold">Watchlist</h3>
       {symbols.length === 0 ? (
         <p className="text-sm text-slate-500">No symbols added yet.</p>

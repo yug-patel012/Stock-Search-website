@@ -9,8 +9,16 @@ import {
 } from "recharts";
 
 const PriceChart = ({ data }) => {
+  if (!data?.length) {
+    return (
+      <div className="h-72 w-full rounded-2xl border border-slate-200 bg-white/90 p-4 text-sm text-slate-500 shadow-sm dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-400">
+        Historical chart will appear after loading stock data.
+      </div>
+    );
+  }
+
   return (
-    <div className="h-72 w-full rounded-xl bg-white p-4 shadow-sm dark:bg-slate-800">
+    <div className="h-72 w-full rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/90">
       <h3 className="mb-4 text-lg font-semibold">Historical Price</h3>
       <ResponsiveContainer width="100%" height="85%">
         <LineChart data={data}>

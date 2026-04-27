@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ComparePanel from "./components/ComparePanel";
 import InsightsPanel from "./components/InsightsPanel";
+import KeyInsightsPanel from "./components/KeyInsightsPanel";
 import MetricsPanel from "./components/MetricsPanel";
 import PriceChart from "./components/PriceChart";
 import SearchBar from "./components/SearchBar";
@@ -10,9 +11,10 @@ import { useLocalStorage } from "./hooks/useLocalStorage";
 import { getStockAnalysis } from "./services/api";
 
 const periods = ["1D", "5D", "1M", "6M", "1Y"];
+const defaultTicker = "AAPL";
 
 function App() {
-  const [ticker, setTicker] = useState("AAPL");
+  const [ticker, setTicker] = useState(defaultTicker);
   const [period, setPeriod] = useState("1M");
   const [stockData, setStockData] = useState(null);
   const [compareData, setCompareData] = useState([]);
@@ -41,7 +43,7 @@ function App() {
   };
 
   useEffect(() => {
-    fetchStock("AAPL");
+    fetchStock(ticker);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [period]);
 
@@ -67,18 +69,24 @@ function App() {
   const chartData = useMemo(() => stockData?.historical ?? [], [stockData]);
 
   return (
-    <main className="min-h-screen bg-slate-100 text-slate-900 transition-colors dark:bg-slate-900 dark:text-slate-100">
+    <main className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50 text-slate-900 transition-colors dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 dark:text-slate-100">
       <div className="mx-auto flex max-w-7xl flex-col gap-5 p-6">
-        <header className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-3xl font-bold">Stock Market Analytics Dashboard</h1>
-          <button className="rounded-lg bg-slate-800 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900" onClick={() => setDarkMode((value) => !value)}>
+        <header className="rounded-2xl border border-slate-200 bg-white/85 p-5 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-800/85">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Data analyst portfolio project</p>
+              <h1 className="text-3xl font-bold">Stock Market Analytics Dashboard</h1>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Actionable equity insights powered by Python analytics and real-time market data.</p>
+            </div>
+            <button className="rounded-lg bg-slate-800 px-4 py-2 text-white dark:bg-slate-200 dark:text-slate-900" onClick={() => setDarkMode((value) => !value)}>
             {darkMode ? "Light Mode" : "Dark Mode"}
-          </button>
+            </button>
+          </div>
         </header>
 
         <SearchBar ticker={ticker} onTickerChange={setTicker} onSearch={() => fetchStock()} loading={loading} />
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white/85 p-3 shadow-sm dark:border-slate-700 dark:bg-slate-800/85">
           {periods.map((item) => (
             <button
               key={item}
@@ -96,9 +104,10 @@ function App() {
           </button>
         </div>
 
-        {error && <div className="rounded-md bg-red-100 p-3 text-red-700">{error}</div>}
+        {error && <div className="rounded-md border border-red-200 bg-red-50 p-3 text-red-700">{error}</div>}
 
         <StockSummaryCard summary={stockData?.summary} />
+        <KeyInsightsPanel keyInsights={stockData?.key_insights} />
         <MetricsPanel metrics={stockData?.metrics} />
         <PriceChart data={chartData} />
         <InsightsPanel insights={stockData?.insights} />

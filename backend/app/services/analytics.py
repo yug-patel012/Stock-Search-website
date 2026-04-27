@@ -22,6 +22,13 @@ def _to_records(frame: pd.DataFrame) -> list[dict]:
 
 
 def analyze_stock(frame: pd.DataFrame) -> tuple[list[dict], dict]:
+    """
+    Compute analyst-facing metrics from raw OHLCV series.
+
+    Returns:
+        historical records formatted for frontend charting
+        metrics dictionary used by summary cards and insights engines
+    """
     analysis_frame = frame.copy()
     analysis_frame["daily_return"] = analysis_frame["Close"].pct_change()
     analysis_frame["ma20"] = analysis_frame["Close"].rolling(window=20).mean()

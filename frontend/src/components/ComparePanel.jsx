@@ -2,7 +2,7 @@ const ComparePanel = ({ compareData }) => {
   if (!compareData.length) return null;
 
   return (
-    <div className="rounded-xl bg-white p-5 shadow-sm dark:bg-slate-800">
+    <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800/90">
       <h3 className="mb-3 text-lg font-semibold">Quick Compare</h3>
       <div className="space-y-2">
         {compareData.map((stock) => (
